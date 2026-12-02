@@ -1,0 +1,119 @@
+/* plant.css — 6공장 통합 현황(plant.html)만의 모양. 색·선·글꼴은 전부 index.css 토큰(그래파이트 · 틸)을 쓴다 —
+   라이트·다크가 토큰을 따라 같이 바뀐다. 이름은 pl-*(화면) · pc-*(그래프)로 시작해 CpHf 화면 규칙과 겹치지 않는다. */
+
+/* ── 공통 ── */
+.pl-bar{display:flex;align-items:center;gap:10px;min-height:30px;margin-bottom:10px}
+.pl-code{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:3px;color:#fff;font:700 11px/1 var(--sans);flex:none}
+.pl-unit{margin-left:6px;font:400 11px/1 var(--sans);color:var(--mute)}
+.pl-chip{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.pl-chip b{font-family:var(--num);font-size:13px;color:var(--ink)}
+.pl-can{margin-left:4px;font-size:10.5px;color:var(--mute)}
+.pl-empty{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute)}
+.pl-good{color:var(--good)!important}.pl-warn{color:var(--warn)!important}.pl-bad{color:var(--bad)!important}
+.pl-dirty{font-size:11px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:3px;padding:1px 7px}
+
+/* ── 제품 카드의 링 넷(월 생산 · 월 수율 | 연 생산 · 연 수율) ── */
+.pl-rings{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pl-ring{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;flex:1}
+.pl-ring-g{width:60px}
+.pl-ring-t{display:flex;flex-direction:column;align-items:center;line-height:1.25;min-width:0}
+.pl-ring-t b{font-size:12px;font-weight:600;color:var(--ink)}
+.pl-ring-t span{font-size:11px;color:var(--mute);font-family:var(--num);white-space:nowrap}
+.pl-rsep{width:1px;align-self:stretch;background:var(--line-soft);margin:4px 2px}
+
+/* ── 표(재고 · 원단위) ── */
+table.t.pl-tab th,table.t.pl-tab td{padding:3px 9px;white-space:nowrap}
+table.t.pl-tab td{font-size:12.5px}
+table.t.pl-tab tbody.pl-ugrp + tbody.pl-ugrp tr:first-child td{border-top:1px solid var(--line)}   /* 원단위 표 — 제품 묶음 사이 */
+
+/* ── 그래프: 값 줄(위) · 그림 · 범례(아래) ── */
+.pchart{display:flex;flex-direction:column;min-width:0}
+.pc-top{display:flex;align-items:center;gap:10px;min-width:0}
+.pc-val{flex:1;min-width:0;height:17px;line-height:17px;font-size:11.5px;color:var(--ink-2);font-family:var(--num);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-legend{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px;min-height:16px}
+.pc-legend.top{flex:none;flex-wrap:nowrap;margin-top:0}
+.pc-lg{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font-size:11px;color:var(--ink-2);cursor:pointer;line-height:16px}
+.pc-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--chart-ink-line)}
+.pc-lg i.ln{height:3px;border:0;border-radius:2px}
+.pc-lg:hover{color:var(--ink)}
+.pc-lg.off{color:var(--mute);text-decoration:line-through}
+.pc-lg.off i{opacity:.3}
+
+/* ── 배치 진행 현황 — 일일 보고 양식(공정 칸 × 배치 · 시작~종료 · 진행 사항) ── */
+.pl-prog{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.pl-prog th,.pl-prog td{border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:4px 5px;vertical-align:middle}
+.pl-prog tr > :last-child{border-right:0}
+.pl-prog tbody tr:last-child > *{border-bottom:0}
+.pl-prog thead th{background:var(--card-2);text-align:center;line-height:1.25;padding:6px 5px;border-bottom:1px solid var(--line)}
+.pl-prog thead th b{display:block;font-size:12px;font-weight:600;color:var(--ink);white-space:normal}
+.pl-prog thead th span{display:block;font:500 10.5px/1.3 var(--num);color:var(--mute)}
+.pl-prog th.pl-ph{background:var(--card-2);font-size:11.5px;font-weight:600;color:var(--ink-2);text-align:center;white-space:nowrap}
+.pl-prog td.dirty{background:var(--warn-bg)}
+.pl-in{width:100%;height:28px;border:1px solid var(--line-soft);border-radius:3px;background:var(--card);color:var(--ink);
+  font:400 12.5px/1.3 var(--sans);padding:0 6px;outline:none;transition:border-color .15s}
+.pl-in:hover{border-color:var(--line)}
+.pl-in:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-tint)}
+.pl-grow{height:auto;min-height:28px;padding:5px 6px;resize:none;display:block;overflow:hidden}   /* 글이 길면 다음 줄로 — 높이는 GrowIn 이 글에 맞춘다 */
+.pl-ta{min-height:44px}
+
+/* ── 제품별 실적 — 지표 칸 · 배치 기록 표 ── */
+.pl-kpi{padding:9px 12px}
+.pl-kpi .val{font-size:20px}
+.pl-kpi .val small{font-size:12px;font-weight:500;color:var(--mute)}
+.pl-kpi .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-bscroll{max-height:calc(100vh - 470px);min-height:180px;overflow:auto}
+.pl-btab{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.pl-btab th{position:sticky;top:0;background:var(--card-2);color:var(--ink-2);font-size:11px;font-weight:600;padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;z-index:1}
+.pl-btab thead tr:nth-child(2) th{top:26px}
+.pl-btab thead tr:first-child th[colspan]{text-align:center;border-bottom:1px solid var(--line-soft)}
+.pl-btab th.l,.pl-btab td:first-child,.pl-btab td:nth-child(2){text-align:left}
+.pl-btab td{padding:5px 8px;border-bottom:1px solid var(--line-soft);text-align:right;font-family:var(--num);white-space:nowrap}
+.pl-btab tbody tr:hover td{background:var(--row-hover)}
+.pl-btab tr.pl-rw td{color:var(--ink-2);background:color-mix(in srgb,var(--warn-bg) 55%,transparent)}
+.pl-btab tr.pl-subt td{background:var(--card-2);font-weight:700;color:var(--ink);border-bottom:1px solid var(--line)}
+.pl-btab tr.pl-plan td{color:var(--mute);font-weight:600;border-bottom:0}
+.pl-tag{margin-left:5px;font:700 10px/1 var(--sans);color:var(--warn);background:var(--warn-bg);border-radius:3px;padding:2px 5px}
+
+/* ── 생산·출하 달력(달 × 날짜) · 원단위 표 ── */
+.pl-calscroll{overflow:auto}
+.pl-cal{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums;table-layout:auto}
+.pl-cal th,.pl-cal td{border:1px solid var(--line-soft);padding:0 3px;text-align:right;white-space:nowrap;height:17px;line-height:16px;font-family:var(--num)}
+.pl-cal thead th{background:var(--card-2);color:var(--ink-2);font:600 10.5px/1 var(--sans);text-align:center}
+.pl-cal th.l,.pl-cal td.l{text-align:left;font-family:var(--sans)}
+.pl-cal th.mon{background:var(--card-2);font:600 12px/1 var(--sans);color:var(--ink);text-align:center;width:44px}
+.pl-cal td.k{font:600 10.5px/1 var(--sans);color:var(--ink-2);text-align:center;width:34px}
+.pl-cal td.wk{background:var(--chart-weekend)}
+.pl-cal td.na{background:var(--card-2)}
+.pl-cal td.pr{color:var(--accent-ink);font-weight:700}
+.pl-cal td.sh{color:var(--info);font-weight:600}
+.pl-cal td.now{box-shadow:inset 0 0 0 2px var(--accent)}
+.pl-cal tr.cur th.mon{background:var(--accent-tint);color:var(--accent-ink)}
+.pl-cal .sum{background:var(--card-2);min-width:52px}
+.pl-cal .sum.b{font-weight:700;color:var(--ink)}
+.pl-cal tr.sh-row td,.pl-cal tr.sh-row th{border-bottom:1px solid var(--line)}
+.pl-cal tfoot th,.pl-cal tfoot td{background:var(--card-2);font-weight:700;color:var(--ink);border-top:2px solid var(--line)}
+.pl-cal tfoot td.l{font-weight:500;color:var(--ink-2)}
+.pl-unitab td,.pl-unitab th{height:20px;font-size:11.5px}
+
+/* ── 폐수·유틸리티 — 값 칸 · 일별 표 ── */
+.pl-uvals{display:flex;flex-wrap:wrap;gap:6px}
+.pl-uv{flex:1 1 0;min-width:84px;border:1px solid var(--line-soft);border-radius:3px;padding:4px 8px;background:var(--card)}
+.pl-uv span{display:block;font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-uv b{display:block;font-size:15px;font-weight:600;color:var(--ink);line-height:1.25;white-space:nowrap}
+.pl-uv b i{font-style:normal;font-size:10.5px;font-weight:500;color:var(--mute);margin-left:3px}
+.pl-uv.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line-soft));background:var(--bad-bg)}
+.pl-uv.bad b{color:var(--bad)}
+.pl-uscroll{overflow:auto;max-height:calc(100vh - 160px)}
+.pl-ut{border-collapse:collapse;font-size:10px;font-variant-numeric:tabular-nums;width:100%}
+.pl-ut th,.pl-ut td{border:1px solid var(--line-soft);padding:0 2px;text-align:right;white-space:nowrap;font-family:var(--num);height:19px;line-height:18px}
+.pl-ut thead th{position:sticky;top:0;background:var(--card-2);color:var(--ink-2);font:600 10.5px/1 var(--sans);text-align:center;z-index:1}
+.pl-ut thead th.wk{color:var(--bad)}
+.pl-ut th.l{text-align:left;font:500 11px/1.2 var(--sans);color:var(--ink);background:var(--card);position:sticky;left:0;z-index:1;min-width:128px;padding:0 5px}
+.pl-ut thead th.l{z-index:2;background:var(--card-2)}
+.pl-ut th.l em{font-style:normal;color:var(--mute);font-size:10px}
+.pl-ut th.l i{font-style:normal;color:var(--mute);font-size:10px;margin-left:4px}
+.pl-ut tr.grp td{background:var(--card-2);font:700 11px/1 var(--sans);color:var(--ink-2);text-align:left;padding:4px 6px}
+.pl-ut td.bad{color:var(--bad);font-weight:700;background:var(--bad-bg)}
+.pl-ut .sum{background:var(--card-2);min-width:50px;padding:0 4px}
+.pl-ut .sum.b{font-weight:700;color:var(--ink)}
+.pl-ut tbody tr:hover td{background:var(--row-hover)}

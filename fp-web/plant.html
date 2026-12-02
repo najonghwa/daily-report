@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 6공장 통합 현황 — CpHf 대시보드(index.html)와 같은 디자인·글꼴(src/fonts.css)을 쓴다 -->
+    <title>Smart Manufacturing Hub — 6공장 통합 현황</title>
+    <script>
+      /* 리액트가 붙기 전에 테마를 먼저 정한다(CpHf 대시보드와 같은 저장값) — 안 하면 첫 프레임이 흰색으로 번쩍인다 */
+      try { if ((localStorage.getItem('fp_theme') || 'light') === 'dark') document.documentElement.classList.add('dark') } catch (e) {}
+    </script>
+    <style>html{background:#eceef1}html.dark{background:#111316}</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/plant/main.jsx"></script>
+  </body>
+</html>
