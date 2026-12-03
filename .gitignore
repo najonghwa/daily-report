@@ -1,2 +1,8 @@
 __pycache__/
 *.pyc
+.venv/
+node_modules/
+# 켜면 생기는 저장소(배치 진행 현황에 적은 칸 등) — 받은 쪽 것이라 올리지 않는다
+data/*.db
+data/*.db-wal
+data/*.db-shm

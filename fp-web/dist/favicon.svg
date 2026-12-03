@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <!-- 사이드바 브랜드(iso.jsx BrandMark)와 같은 막대 셋 -->
+  <rect width="48" height="48" rx="8" fill="#2a62d9"/>
+  <g fill="#ffffff">
+    <rect x="9" y="27" width="8" height="13" rx="1"/>
+    <rect x="20" y="19" width="8" height="21" rx="1"/>
+    <rect x="31" y="9" width="8" height="31" rx="1"/>
+  </g>
+</svg>

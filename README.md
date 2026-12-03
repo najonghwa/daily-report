@@ -1,38 +1,52 @@
 # daily-report — 6공장 데일리 리포트
 
 현장 '6공장 Daily Report'(제품별 생산·수율·재고·원단위 · 1-2) Batch 진행 현황 · 제품별 배치 시트 · 연간 생산 실적 · 폐수/Utility 표)를
-여러 제품을 한 화면에서 보는 대시보드로 옮긴 것과, 그 값을 현장 엑셀 양식 그대로 내려받는 엑셀 내보내기.
+여러 제품을 한 화면에서 보는 대시보드와, 그 값을 현장 엑셀 양식 그대로 내려받는 엑셀 내보내기.
+데일리 리포트는 CpHf 대시보드 서버 위에서 돈다 — 이 저장소에는 그 서버 · 예시 자료 · 빌드된 화면이 함께 들어 있다.
 
-**이 저장소는 비공개로 둔다** — 제품 이름 · 설비 태그 · 계기 태그가 들어 있다.
+## 켜기 — 리눅스(AWS)
 
-## 어디서 도나
+```bash
+git clone https://github.com/najonghwa/daily-report.git
+cd daily-report
+sh run.sh
+```
 
-CpHf 대시보드 서버(`cphf_project/app_server.py`)가 이 화면과 자료를 함께 낸다 — 혼자 도는 서버는 없다(나중에 CpHf 화면의 탭으로 합친다).
-원본은 cphf_project 안에 있고 이 저장소는 그 사본이다 — `python sync.py` 로 다시 가져온다. 사내망에는 CpHf 반입본(cphf-bundle)에 실려 간다.
+- 데일리 리포트 `http://localhost:8002/plant.html` · CpHf 대시보드 `http://localhost:8002/`
+- 처음 한 번 numpy · pandas · scipy · scikit-learn 을 깐다(simpy · openpyxl 은 저장소에 들어 있다)
+- 다른 포트 `PORT=8090 sh run.sh` · 끄기 `Ctrl+C`
+- 윈도우: `pip install -r requirements.txt` 뒤 `python app_server.py`
 
-| 주소 | 무엇 |
-|---|---|
-| `/plant.html` | 화면 — 종합 현황 · 배치 진행 현황 · 제품별 실적 · 폐수·유틸리티 |
-| `/api/plant` | 화면 자료 한 벌(`plant.py`) |
-| `POST /api/plant/progress` | 배치 진행 현황 칸 저장 — 바뀐 칸만(저장소 문서 `plant_progress`) |
-| `/api/plant/xlsx` | 현장 일일 보고 엑셀(`plant_xlsx.py`) — Daily Report · Utility · 생산실적 · 배치 시트 |
+## 새 판 받기
 
-보는 주소: 로컬(예시 자료) `http://localhost:8002/plant.html` · 사내망 `http://localhost:8003/plant.html`.
+```bash
+cd daily-report && git fetch && git reset --hard origin/main
+```
+
+켜 둔 서버는 끄고 받은 뒤 다시 켠다. 예시 자료 파일(*.json)은 서버가 고쳐 쓰므로 `git pull` 대신 위 줄로 받는다 —
+배치 진행 현황에 적은 칸(`data/cphf.db`)은 저장소 밖이라 그대로 남는다.
+
+## 자료
+
+- 전부 예시 자료다 — CpHf 생산 · 배치는 예시 스케줄(`plan_actual.json`), 정제품 B·C · 재고 품목 D~H · 폐수/유틸리티도 예시 값.
+  사내 실적(MES)은 사내망에서만 읽힌다.
+- 저장소(`data/cphf.db`)는 처음 켤 때 빈 것으로 생긴다.
+- 화면 위 '마스킹' 단추로 실제 이름 ↔ 일반 이름.
 
 ## 파일
 
 | 파일 | 무엇 |
 |---|---|
-| `plant.py` | 자료 — 제품 A(CpHf)는 CpHf 서버의 실적 막대 · 대시보드 집계에서, 정제품 B·C · 재고 품목 D~H · 폐수/유틸리티는 예시 값 |
-| `plant_xlsx.py` | 엑셀 내보내기 — 현장 양식의 칸 배치 · 병합 · 색 · 숫자 형식 · 그래프. 비율 · 합 · 환산은 엑셀 수식, 글꼴 맑은 고딕 |
-| `fp-web/plant.html` · `fp-web/src/plant/` | 화면(React) — `PlantApp.jsx` 메뉴 넷 · `charts.jsx` 그래프 · `plant.css` |
-| `docs/연결.md` | CpHf 서버 · 화면 빌드에 붙인 자리(app_server.py · vite.config.js · api.js 에서 뽑은 줄) |
-| `docs/화면.md` | 화면 기준 — 메뉴마다 무엇이 있나 · 수율 규칙 · 엑셀 칸 폭 기준 |
-| `sync.py` | cphf_project 에서 위 파일을 다시 가져온다 |
+| `app_server.py` 외 `*.py` | CpHf 대시보드 서버와 계산 모듈 — 데일리 리포트 자료는 `plant.py`, 엑셀은 `plant_xlsx.py` |
+| `fp-web/dist` | 빌드된 화면(서버가 그대로 낸다) |
+| `fp-web/src` 등 | 화면 원본 — 고치면 `cd fp-web && npm install && npm run build`. 데일리 리포트는 `plant.html` · `src/plant/` |
+| `data/` · `canister_data/` · `*.json` | 예시 자료 |
+| `simpy/` · `openpyxl/` · `et_xmlfile/` | 함께 싣는 파이썬 라이브러리 |
+| `docs/연결.md` · `docs/화면.md` | 데일리 리포트가 서버 · 화면 빌드에 붙은 자리 · 화면 기준 |
+| `run.sh` · `sync.py` | 켜기 · 원본(cphf_project)에서 다시 채우기 |
 
 ## 규칙
 
 - 수율 = 생산량(제품B 재생품까지 다 포함) ÷ 이론 생산량(HfCl4 ÷ 320.3 × 375.8). 원단위는 원료를 넣은 배치만.
-- 배치 진행 현황은 사람이 적는 빈칸이다 — 설비 태그 · 구간 값을 아직 못 받아 탱크 그림 대신 일일 보고 양식의 표다.
-- 마스킹이 켜져 있으면 화면 · 엑셀 글자를 CpHf 와 같은 용어표로 가린다(데일리 리포트 몫 용어는 `docs/연결.md`).
+- 배치 진행 현황은 사람이 적는 빈칸이다 — 설비 태그 · 구간 값을 아직 못 받아 일일 보고 양식의 표로 적는다.
 - 엑셀 칸 폭은 보드맨이 적는 값(진행 현황 배치 둘 · 시작~종료 · 두 줄 진행 사항 · 작성자 · 계기 값)이 줄이지 않고 다 들어가는 폭이다.

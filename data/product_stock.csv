@@ -1,0 +1,4 @@
+﻿product,grade,stock_kg,safety_kg,location,last_in,last_in_kg,last_out,last_out_kg,note
+제품 A,FP 본품(반도체급),1240,800,FG-Tank A동,2026-08-01,250,2026-08-02,180,정상
+제품 B,제품B 재생품,380,240,FG-Tank B동,2026-07-30,270,2026-07-31,120,재생 라인
+캐니스터(충진완),4N5 / 1.2kg캔,96,60,출하 대기장,2026-08-02,24,2026-08-02,36,출하 예정 36캔

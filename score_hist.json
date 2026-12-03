@@ -1,0 +1,411 @@
+{
+ "2026": {
+  "0": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8606747549462092,
+    "n": 231,
+    "zn": 231
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 500
+  },
+  "1": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8668352579894477,
+    "n": 322,
+    "zn": 322
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "2": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8608594150863972,
+    "n": 371,
+    "zn": 371
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1700
+  },
+  "3": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8321388966504943,
+    "n": 350,
+    "zn": 350
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1650
+  },
+  "4": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8696251424328016,
+    "n": 392,
+    "zn": 392
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1700
+  },
+  "5": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8954826615953707,
+    "n": 371,
+    "zn": 371
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "6": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8642454626316524,
+    "n": 336,
+    "zn": 336
+   },
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1500
+  },
+  "7": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.8932193048705485,
+    "n": 392,
+    "zn": 392
+   },
+   "wip": 59,
+   "util": 37.1,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1800
+  },
+  "8": {
+   "ach": 0,
+   "yld": null,
+   "qc": {
+    "bad": 0.0,
+    "z": 0.9394648046092453,
+    "n": 105,
+    "zn": 105
+   },
+   "wip": 40,
+   "util": 77.6,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  }
+ },
+ "2025": {
+  "0": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 500
+  },
+  "1": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "2": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1700
+  },
+  "3": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1650
+  },
+  "4": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1700
+  },
+  "5": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "6": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1500
+  },
+  "7": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1800
+  },
+  "8": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "9": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "10": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1500
+  },
+  "11": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "12": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 500
+  },
+  "13": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "14": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1700
+  },
+  "15": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1650
+  },
+  "16": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1700
+  },
+  "17": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1600
+  },
+  "18": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 0,
+   "util": 0.0,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1500
+  },
+  "19": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 59,
+   "util": 37.1,
+   "lead": null,
+   "lead_n": 0,
+   "part": false,
+   "prod": 0,
+   "plan": 1800
+  },
+  "20": {
+   "ach": 0,
+   "yld": null,
+   "qc": null,
+   "wip": 40,
+   "util": 77.7,
+   "lead": null,
+   "lead_n": 0,
+   "part": true,
+   "prod": 0,
+   "plan": 1600
+  }
+ }
+}

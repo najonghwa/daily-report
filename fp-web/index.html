@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 글꼴은 빌드본에 같이 싣는다(src/fonts.css) — 사내망에는 인터넷이 없다 -->
+    <title>Smart Manufacturing Hub — 생산관리</title>
+    <script>
+      /* 리액트가 붙기 전에 테마를 먼저 정한다 — 안 하면 첫 프레임이 흰색으로 번쩍인다.
+         저장된 선택이 있으면 그것, 없으면 다크가 기본. */
+      try { if ((localStorage.getItem('fp_theme') || 'light') === 'dark') document.documentElement.classList.add('dark') } catch (e) {}
+    </script>
+    <style>html{background:#eceef1}html.dark{background:#111316}</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
