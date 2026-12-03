@@ -1,6 +1,6 @@
 #!/bin/sh
-# 6공장 데일리 리포트 켜기 — CpHf 대시보드 서버를 예시 자료로 켠다(끄기 Ctrl+C).
-#   sh run.sh             → http://localhost:8002/plant.html  (CpHf 대시보드는 http://localhost:8002/)
+# 6공장 데일리 리포트 켜기 — 데일리 리포트 화면만 쓰는 판으로 서버를 켠다(끄기 Ctrl+C).
+#   sh run.sh             → http://localhost:8002/  (첫 화면 = 데일리 리포트 · 실제 이름으로 시작)
 #   PORT=8090 sh run.sh   → 다른 포트
 cd "$(dirname "$0")" || exit 1
 PY=python3
@@ -12,5 +12,5 @@ if ! "$PY" -c "import numpy, pandas" 2>/dev/null; then
     exit 1
   }
 fi
-echo "켜는 중 — http://localhost:${PORT:-8002}/plant.html"
-PORT="${PORT:-8002}" exec "$PY" app_server.py
+echo "켜는 중 — http://localhost:${PORT:-8002}/"
+FP_HOME=plant PORT="${PORT:-8002}" exec "$PY" app_server.py

@@ -1,8 +1,9 @@
 # daily-report — 6공장 데일리 리포트
 
 현장 '6공장 Daily Report'(제품별 생산·수율·재고·원단위 · 1-2) Batch 진행 현황 · 제품별 배치 시트 · 연간 생산 실적 · 폐수/Utility 표)를
-여러 제품을 한 화면에서 보는 대시보드와, 그 값을 현장 엑셀 양식 그대로 내려받는 엑셀 내보내기.
-데일리 리포트는 CpHf 대시보드 서버 위에서 돈다 — 이 저장소에는 그 서버 · 예시 자료 · 빌드된 화면이 함께 들어 있다.
+여러 제품을 한 화면에서 보고 적는 화면과, 그 값을 현장 엑셀 양식 그대로 내려받는 엑셀 내보내기(머리줄 '엑셀' 단추).
+데일리 리포트는 CpHf 대시보드 서버 위에서 돈다 — 이 저장소에는 그 서버 · 예시 자료 · 빌드된 화면이 함께 들어 있고,
+`sh run.sh` 로 켜면 데일리 리포트 화면만 보인다(첫 화면 = 데일리 리포트 · 실제 이름으로 시작).
 
 ## 켜기 — 리눅스(AWS)
 
@@ -12,10 +13,10 @@ cd daily-report
 sh run.sh
 ```
 
-- 데일리 리포트 `http://localhost:8002/plant.html` · CpHf 대시보드 `http://localhost:8002/`
+- 데일리 리포트 `http://localhost:8002/` — 메뉴 넷(종합 현황 · 배치 진행 현황 · 제품별 실적 · 폐수·유틸리티) · 머리줄 '엑셀'
 - 처음 한 번 numpy · pandas · scipy · scikit-learn 을 깐다(simpy · openpyxl 은 저장소에 들어 있다)
 - 다른 포트 `PORT=8090 sh run.sh` · 끄기 `Ctrl+C`
-- 윈도우: `pip install -r requirements.txt` 뒤 `python app_server.py`
+- 윈도우: `pip install -r requirements.txt` 뒤 `set FP_HOME=plant` · `python app_server.py`
 
 ## 새 판 받기
 
@@ -31,7 +32,7 @@ cd daily-report && git fetch && git reset --hard origin/main
 - 전부 예시 자료다 — CpHf 생산 · 배치는 예시 스케줄(`plan_actual.json`), 정제품 B·C · 재고 품목 D~H · 폐수/유틸리티도 예시 값.
   사내 실적(MES)은 사내망에서만 읽힌다.
 - 저장소(`data/cphf.db`)는 처음 켤 때 빈 것으로 생긴다.
-- 화면 위 '마스킹' 단추로 실제 이름 ↔ 일반 이름.
+- 실제 이름으로 시작한다 — 머리줄 단추로 일반 이름(마스킹)과 바꾼다.
 
 ## 파일
 

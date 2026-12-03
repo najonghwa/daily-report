@@ -143,6 +143,9 @@ avg_wip = R.avg_wip
 
 
 PORT = int(os.environ.get("PORT", 8002))   # 배포 환경(Render 등)은 PORT를 환경변수로 준다
+# 데일리 리포트만 쓰는 판(FP_HOME=plant — daily-report 저장소의 run.sh) — 첫 화면이 6공장 통합 현황(plant.html)이고,
+#   그 화면의 'CpHf 대시보드' 바로가기를 숨기고, 마스킹은 실제 이름으로 시작한다(고르면 그 값이 남는다)
+PLANT_HOME = (os.environ.get("FP_HOME") or "").strip().lower() in ("plant", "plant.html")
 # 아래 이름들은 **저장소(store.py) 안의 문서 이름**이다. 예전에는 같은 이름의 JSON 파일이었고
 #   store.migrate() 가 그 파일들을 한 번 옮겨 온다. 옮긴 뒤로는 파일을 읽지 않는다 —
 #   두 곳을 다 읽으면 화면에서 저장한 값과 파일 값이 갈라져 어느 쪽이 진짜인지 흐려진다.
@@ -1294,12 +1297,14 @@ def plant_view():
        A 의 이월 재고 = 제품 재고 흐름의 연초 기초(CpHf 창고 › 제품 재고와 같은 출발점).
        배치 진행 현황은 사람이 적은 칸(저장소 문서 plant_progress)이다."""
     pf = HISTORY.get("product_flow") or []
-    return PLANT.build(dict(
+    v = PLANT.build(dict(
         start=A.START_DATE, ms=A.MS, labels=A.MONTH_LABEL, cur=CUR, today_h=today,
         blocks=d.get("actual", []), dash=HISTORY.get("dash") or build_dashboard_data(),
         raw=RAW_PER_BATCH, bkg=_batch_kg(), yb=float(cfg["YIELD_B"]), sd=_sd, theory=theory_kg, hf_key="MX-40",
         carry_a=(pf[0].get("begin", 0) if pf and isinstance(pf[0], dict) else 0),
         real=(SRC != "plan_actual.json"), progress=ST.doc(PLANT.PROGRESS_DOC, {})))
+    v["home"] = "plant" if PLANT_HOME else "cphf"     # 화면이 'CpHf 대시보드' 바로가기를 둘지(데일리 리포트만 쓰는 판은 없다)
+    return v
 
 
 _mcmp_cache = {}
@@ -5809,7 +5814,7 @@ def mask_on():
     if os.environ.get("DEMO"):
         return True
     v = ST.doc(MASK_DOC)
-    dflt = (SRC == "plan_actual.json")
+    dflt = (SRC == "plan_actual.json") and not PLANT_HOME     # 데일리 리포트만 쓰는 판은 실제 이름으로 시작(현장 보고서라)
     return bool(v.get("on", dflt)) if isinstance(v, dict) else dflt
 
 
@@ -6322,12 +6327,13 @@ class Handler(BaseHTTPRequestHandler):
     def _serve_static(self, path):
         """화면(React 빌드 파일: html/js/css/이미지)을 그대로 읽어 내려준다.
            요청한 파일이 없으면 index.html로 대신 응답(SPA 폴백 — React 라우터가 브라우저에서 알아서 처리)."""
-        rel = (path.lstrip("/") or "index.html")   # 주소가 '/'뿐이면 첫 화면(index.html)을 뜻함
+        home = "plant.html" if PLANT_HOME else "index.html"   # 첫 화면 — 데일리 리포트만 쓰는 판(FP_HOME=plant)은 6공장 통합 현황
+        rel = (path.lstrip("/") or home)            # 주소가 '/'뿐이면 첫 화면을 뜻함
         fp = os.path.normpath(os.path.join(DIST, rel))   # fp = 실제로 읽을 파일의 경로(normpath=경로를 깔끔한 표준형으로)
         if not fp.startswith(DIST):                # 빌드 폴더 밖의 파일을 요구하면(경로 조작) 거부
             self._send(403, "no", "text/plain"); return
         if not os.path.isfile(fp):                 # 그런 파일이 없으면(예: /prod 같은 화면 내 주소)
-            fp = os.path.join(DIST, "index.html")    # SPA 폴백
+            fp = os.path.join(DIST, home)            # SPA 폴백
         ext = os.path.splitext(fp)[1]              # 확장자(.js/.css 등) — 브라우저에 형식을 알려줄 때 사용
         mime = _MIME.get(ext, "application/octet-stream")
         with open(fp, "rb") as f:

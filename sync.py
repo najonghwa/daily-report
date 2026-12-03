@@ -32,7 +32,9 @@ def _py_ok(name):
 
 
 def _json_ok(name):
-    return name.endswith('.json') and not name.startswith('_') and not name.endswith('.mes.json') and name != 'sim_view.json'
+    # mask_on.json 은 싣지 않는다 — 저장소가 처음 켤 때 옮겨 와 마스킹을 켜 버린다(이 판은 실제 이름으로 시작 — FP_HOME=plant 기본값)
+    return (name.endswith('.json') and not name.startswith('_') and not name.endswith('.mes.json')
+            and name not in ('sim_view.json', 'mask_on.json'))
 
 
 def _ignore(d, names):

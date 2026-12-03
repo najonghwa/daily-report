@@ -532,8 +532,8 @@ export default function PlantApp() {
           </nav>
           <div className="space-y-2 border-t border-slate-800 bg-slate-950/40 px-4 py-4 text-[11px] text-slate-400">
             {P && <div className="flex justify-between"><span>기준</span><span className="font-mono">{P.asof.slice(5).replace('-', '/')}</span></div>}
-            <a href="/" className="mt-1 flex w-full items-center justify-center gap-1.5 rounded border border-slate-700 py-1.5 font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white">
-              <ArrowLeftRight className="size-3" aria-hidden="true" />CpHf 대시보드</a>
+            {P && P.home !== 'plant' && <a href="/" className="mt-1 flex w-full items-center justify-center gap-1.5 rounded border border-slate-700 py-1.5 font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white">
+              <ArrowLeftRight className="size-3" aria-hidden="true" />CpHf 대시보드</a>}
           </div>
         </aside>
         <div className="flex flex-1 flex-col overflow-hidden">
