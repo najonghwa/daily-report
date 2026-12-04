@@ -477,25 +477,30 @@ export default function PlantApp() {
   const fitRef = useRef(null)
   const [fz, setFz] = useState(1)
   const [, setFitTick] = useState(0)
-  useEffect(() => { setFz(1) }, [tab, prodView, utilView, prodC])
-  // 창 크기가 바뀌면 원래 크기부터 다시 잰다 — 바뀐 크기가 자리 잡은 다음 프레임에 한 번 더 그린다. 글꼴이 늦게 내려와도 한 번 더
+  // 보기 · 달 · 자료가 바뀌거나 고친 칸이 생기고 없어질 때(첫 입력 · 되돌리기 · 저장) 원래 크기(1)부터 다시 잰다
+  useEffect(() => { setFz(1) }, [tab, prodView, utilView, prodC, sumM, utilM, P, dirty])
+  // 창 크기가 바뀌거나 글꼴을 다 받으면 원래 크기부터 다시 잰다 — 바뀐 크기가 자리 잡은 다음 프레임에 한 번 더 그린다.
+  //   첫 측정은 내용 글꼴을 다 받기 전이라 내용이 더 높게 잡힐 때가 있고, 아래 맞춤은 줄이기만 하므로 다 받은 뒤(loadingdone) 1 부터 다시
   useEffect(() => {
     const f = () => { setFz(1); requestAnimationFrame(() => setFitTick(t => t + 1)) }
     window.addEventListener('resize', f)
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setFitTick(t => t + 1))
-    // 내용 높이가 나중에 바뀌어도(글꼴 · 그래프 폭 재기 · 자료 갱신) 다시 잰다
+    if (document.fonts) document.fonts.addEventListener('loadingdone', f)
+    // 내용 높이가 나중에 바뀌어도(그래프 폭 재기 · 입력칸 줄바꿈) 다시 잰다
     let last = 0
     const ro = window.ResizeObserver && fitRef.current ? new ResizeObserver(es => { const hh = Math.round(es[0].contentRect.height); if (Math.abs(hh - last) >= 2) { last = hh; setFitTick(t => t + 1) } }) : null
     if (ro) ro.observe(fitRef.current)
-    return () => { window.removeEventListener('resize', f); if (ro) ro.disconnect() }
+    return () => { window.removeEventListener('resize', f); if (document.fonts) document.fonts.removeEventListener('loadingdone', f); if (ro) ro.disconnect() }
   }, [])
+  // 넘치면 넘친 만큼 줄인다 — 줄이기만 한다. 배율을 바꾸면 글줄 높이가 화면 픽셀에 맞춰 반올림돼 내용 높이(nat)가 1~2% 들쭉날쭉해서,
+  //   키우기도 하면 맞는 배율이 없는 창에서 두 값 사이를 끝없이 오간다(작은 배율에선 더 키우라 하고, 키우면 다시 줄이라 한다).
+  //   키우는 것은 위의 '1 부터 다시 잴 때'뿐이다
   useLayoutEffect(() => {
     const el = fitRef.current; if (!el || !fitOn) return
     const main = el.parentElement, cs = getComputedStyle(main)
     const avail = main.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0) - 2
     const nat = el.getBoundingClientRect().height / fz
     const want = Math.max(0.8, Math.min(1, Math.floor((avail / nat) * 1000) / 1000))
-    if (Math.abs(want - fz) > 0.004) setFz(want)
+    if (want < fz) setFz(want)
   })
   const now = new Date()
   const head = P && (
