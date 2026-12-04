@@ -5,7 +5,7 @@
  *   자료는 /api/plant(plant.py) 하나. 디자인은 CpHf 대시보드와 같다(index.css 토큰 · ui.jsx) — 나중에 CpHf 대시보드의 탭으로 합친다.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Fragment as Frag } from 'react'
-import { getMask, setMask, getPlant } from '../api'
+import { getMask, setMask, getPlant, apiUrl } from '../api'
 import * as V from '../viz'
 import { Card, CardHeader, CardBody, Button } from '@/components/ui'
 import { cn } from '@/lib/utils'
@@ -454,7 +454,7 @@ export default function PlantApp() {
   const showToast = (msg, kind = 'ok') => { setToast({ msg, kind }); setTimeout(() => setToast(null), 2600) }
   const saveProg = () => {
     setSaving(true)
-    return fetch('/api/plant/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cells: draft }) })
+    return fetch(apiUrl('/api/plant/progress'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cells: draft }) })
       .then(r => r.json()).then(j => { if (j.error) throw new Error(j.error); return load().then(() => { setDraft({}); showToast(`저장 ${String(j.at || '').slice(5).replace('-', '/')}`); return true }) })
       .catch(e => { showToast('저장 실패 — ' + (e.message || e), 'error'); return false }).finally(() => setSaving(false))
   }
@@ -466,7 +466,7 @@ export default function PlantApp() {
     ;(dirty ? saveProg() : Promise.resolve(true)).then(ok => {
       if (!ok) return
       const a = document.createElement('a')
-      a.href = '/api/plant/xlsx'
+      a.href = apiUrl('/api/plant/xlsx')
       a.download = ''
       document.body.appendChild(a); a.click(); a.remove()
     }).finally(() => setTimeout(() => setXlBusy(false), 1500))

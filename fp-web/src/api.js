@@ -67,9 +67,11 @@ export async function getTagSeries(tag, table, days = 7) {
   if (!r.ok) throw new Error('tag_series')
   return r.json()
 }
+// 창구 주소를 지금 화면이 열린 폴더 기준으로 — 공유 주소(…/apps/8088/)로 열어도 그 앞경로를 달고 간다(서버가 앞경로를 걷어 낸다)
+export const apiUrl = p => location.pathname.replace(/[^/]*$/, '') + p.replace(/^\//, '')
 // 6공장 통합 현황(plant.html) — 제품별 생산·배치 기록·재고·공정 현황(정제품)·폐수/유틸리티 한 벌
 export async function getPlant() {
-  const r = await fetch('/api/plant')
+  const r = await fetch(apiUrl('/api/plant'))
   if (!r.ok) throw new Error('plant')
   return r.json()
 }
@@ -391,9 +393,9 @@ export async function saveStepSpec(body) {
 }
 // 실적이 마지막으로 바뀐 시각만 묻는다 — 답이 작아 자주 물어도 된다.
 export async function getStamp() { const r = await fetch('/api/stamp'); if (!r.ok) throw new Error('stamp'); return r.json() }
-export async function getMask() { const r = await fetch('/api/mask'); if (!r.ok) throw new Error('mask'); return r.json() }
+export async function getMask() { const r = await fetch(apiUrl('/api/mask')); if (!r.ok) throw new Error('mask'); return r.json() }
 export async function setMask(on) {
-  const r = await fetch('/api/mask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) })
+  const r = await fetch(apiUrl('/api/mask'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ on }) })
   if (!r.ok) throw new Error('mask'); return r.json()
 }
 

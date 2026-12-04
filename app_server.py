@@ -146,6 +146,18 @@ PORT = int(os.environ.get("PORT", 8002))   # 배포 환경(Render 등)은 PORT�
 # 데일리 리포트만 쓰는 판(FP_HOME=plant — daily-report 저장소의 run.sh) — 첫 화면이 6공장 통합 현황(plant.html)이고,
 #   그 화면의 'CpHf 대시보드' 바로가기를 숨기고, 마스킹은 실제 이름으로 시작한다(고르면 그 값이 남는다)
 PLANT_HOME = (os.environ.get("FP_HOME") or "").strip().lower() in ("plant", "plant.html")
+
+
+def _unprefix(path):
+    """앞에 붙은 프록시 경로를 걷어 낸다 — 공유 주소(…/apps/8088/)로 열면 그 앞경로까지 그대로 들어온다.
+       창구(/api/) · 화면 파일(/assets/)이 주소 가운데 있으면 그 앞을 버린다(? 뒤 조건값은 안 본다). 처음부터 그 자리면 그대로."""
+    q = path.find("?")
+    head = path if q < 0 else path[:q]
+    for key in ("/api/", "/assets/"):
+        i = head.find(key)
+        if i > 0:
+            return path[i:]
+    return path
 # 아래 이름들은 **저장소(store.py) 안의 문서 이름**이다. 예전에는 같은 이름의 JSON 파일이었고
 #   store.migrate() 가 그 파일들을 한 번 옮겨 온다. 옮긴 뒤로는 파일을 읽지 않는다 —
 #   두 곳을 다 읽으면 화면에서 저장한 값과 파일 값이 갈라져 어느 쪽이 진짜인지 흐려진다.
@@ -6333,7 +6345,9 @@ class Handler(BaseHTTPRequestHandler):
         if not fp.startswith(DIST):                # 빌드 폴더 밖의 파일을 요구하면(경로 조작) 거부
             self._send(403, "no", "text/plain"); return
         if not os.path.isfile(fp):                 # 그런 파일이 없으면(예: /prod 같은 화면 내 주소)
-            fp = os.path.join(DIST, home)            # SPA 폴백
+            base = os.path.basename(rel.rstrip("/"))
+            # 앞경로가 붙은 맨 위 파일(…/apps/8088/favicon.svg · …/plant.html)은 이름으로 찾고, 그래도 없으면 첫 화면(SPA 폴백)
+            fp = os.path.join(DIST, base) if base and os.path.isfile(os.path.join(DIST, base)) and rel.endswith(base) else os.path.join(DIST, home)
         ext = os.path.splitext(fp)[1]              # 확장자(.js/.css 등) — 브라우저에 형식을 알려줄 때 사용
         mime = _MIME.get(ext, "application/octet-stream")
         with open(fp, "rb") as f:
@@ -6354,6 +6368,7 @@ class Handler(BaseHTTPRequestHandler):
     # 용어: POST = 화면이 서버에 '내용물'(질문 글, 저장할 데이터)을 실어 보내는 방식.
     #       `/api/...` = 화면이 데이터를 달라고 부르는 창구 주소. 아래 if/elif가 창구별 처리 담당이다.
     def do_POST(self):
+        self.path = _unprefix(self.path)          # 공유 주소의 앞경로를 걷어 낸다
         u = urlparse(self.path)                   # u = 요청 주소를 쪼갠 것(u.path = 창구 주소)
         if u.path == "/api/analysis/save":       # 데이터 분석 결과를 리포트로 DB(analysis_reports/)에 저장
             # 호출: 데이터분석 탭에서 '리포트 저장' 버튼.
@@ -6840,6 +6855,7 @@ class Handler(BaseHTTPRequestHandler):
     # 데이터분석 계열(/api/analysis*) 라우트들은 전부 분석 모듈(ANALYSIS — sklearn)이 꺼져 있으면 까닭(ANALYSIS_WHY)만 돌려준다.
     # do_GET = 브라우저가 어떤 주소를 요청할 때 자동으로 실행되는 함수(GET = '읽어만 간다'는 뜻).
     def do_GET(self):
+        self.path = _unprefix(self.path)   # 공유 주소의 앞경로를 걷어 낸다
         u = urlparse(self.path)      # u = 요청 주소를 쪼갠 것. u.path = 창구 주소, u.query = ?뒤의 조건값들.
         # ── 이 아래 20여 개의 elif가 전부 같은 구조다. 이 첫 두 개에서 구조를 익히면 나머지는 '주소만 다른 반복'이다:
         #     ① u.path(주소)가 맞는지 확인 → ② (필요하면) 조건값을 꺼내고 담당 함수 호출 →

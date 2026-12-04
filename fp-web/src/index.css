@@ -63,12 +63,13 @@
   --good:#15803d; --warn:#a16207; --bad:#b91c1c; --info:#1e5a9c;
   --good-bg:#e6f4ea; --warn-bg:#fbf1dc; --bad-bg:#fbe7e7; --info-bg:#e4edf7;
   /* 사이드바 */
-  --side:#ffffff; --side-ink:#3b4452; --side-mute:#7b8594; --side-line:#dbe1e8; --side-shadow:transparent;
-  --side-hover:rgba(17,20,24,.05); --side-hover-ink:#111418; --side-foot:#f6f8fb; --side-btn-line:#dbe1e8; --side-btn-hover:rgba(17,20,24,.04);
-  --ink-solid:#1b1e23;                         /* 진한 단추 면(bg-slate-800 — 분석 저장 등). 사이드바가 흰 면이라 사이드바 색을 빌리지 않는다 */
+  --side:#e9effb; --side-ink:#22304b; --side-mute:#5a6b8b; --side-line:#d4ddef; --side-shadow:transparent;   /* 사이드바 = 흰 바탕에 파랑 기운만 */
+  --side-hover:rgba(42,98,217,.08); --side-hover-ink:#1d4fb8; --side-foot:#dfe7f7; --side-btn-line:#c3d1ec; --side-btn-hover:rgba(42,98,217,.06);
+  --ink-solid:#1b1e23;                         /* 진한 단추 면(bg-slate-800 — 분석 저장 등). 사이드바가 옅은 면이라 사이드바 색을 빌리지 않는다 */
   /* 표 행 강조 */
   --row-hover:color-mix(in srgb,var(--accent) 6%,var(--card));
   --row-best:color-mix(in srgb,var(--accent) 10%,var(--card));
+  --row-alt:color-mix(in srgb,var(--ink) 4%,transparent);   /* 표 짝수 줄 막 — 글씨색을 옅게 깔아 라이트·다크 모두 한 단 */
   /* 레거시 별칭 */
   --blue:#2b6cb0; --blue-d:#1e5a9c;
   --graphite:var(--ink); --pewter:var(--ink-2); --silver:var(--mute);
@@ -132,8 +133,8 @@ html.dark{
   --yield-ink:#f5c542;
   --good:#4cc38a; --warn:#e0a843; --bad:#ef6b67; --info:#6aa6e0;
   --good-bg:#16271e; --warn-bg:#2b2413; --bad-bg:#2e1a1a; --info-bg:#172535;
-  --side:#0c0e11; --side-ink:#b9c0ca; --side-mute:#7c838d; --side-line:rgba(185,192,202,.10);
-  --side-hover:rgba(255,255,255,.06); --side-hover-ink:#ffffff; --side-foot:rgba(0,0,0,.18); --side-btn-line:rgba(196,201,209,.28); --side-btn-hover:rgba(255,255,255,.06);
+  --side:#141a24; --side-ink:#c0c8d4; --side-mute:#8a94a6; --side-line:rgba(143,178,245,.12);   /* 라이트와 같은 결 — 어두운 바탕에 파랑 기운 */
+  --side-hover:rgba(109,156,242,.10); --side-hover-ink:#ffffff; --side-foot:rgba(0,0,0,.16); --side-btn-line:rgba(143,178,245,.28); --side-btn-hover:rgba(109,156,242,.10);
   --ink-solid:#0c0e11;
   --blue:#6aa6e0; --blue-d:#8bbbe8;
   /* SVG 차트 크롬 */
@@ -393,6 +394,11 @@ table:not(.t) thead tr{background-color:var(--card-2)}
 table:not(.t) thead th{border-bottom:1px solid var(--line);font-size:11px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--ink-2)}   /* 머리글 글꼴도 table.t th와 한 목소리 */
 table:not(.t) tbody tr{border-bottom-style:solid;border-bottom-color:var(--line-soft)}
 table:not(.t) tbody tr:hover>td{background-color:var(--row-hover)}
+/* 표 줄 구분 — 짝수 줄에 옅은 막. 특이도 0(:where)이라 줄에 따로 준 색(신규·최고·마우스)이 이기고,
+   칸에 제 색이 있으면(판정 칸) 칸 색이 그대로 보인다. 고정 칸(sticky)은 제 바탕이 있어 같은 막을 위에 겹친다.
+   칸 색이 곧 값인 표(.heat — 설비 가동률)는 줄 막이 값 색에 섞이므로 뺀다 */
+:where(table:not(.heat) > tbody > tr:nth-child(even)){background-color:var(--row-alt)}
+:where(table:not(.heat) > tbody > tr:nth-child(even) > .sticky){background-image:linear-gradient(var(--row-alt),var(--row-alt))}
 
 /* 원재료 재고 표 */
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:7px}
@@ -476,7 +482,7 @@ table.t tr.brow td:first-child{padding-left:28px}
 .mtab td.mth-m{font-size:12px;color:var(--pewter)}
 .mtab tr:last-child td{border-bottom:0}
 .mtab input{width:100%;text-align:right;padding:3px 7px;font-size:12.5px;font-variant-numeric:tabular-nums}
-.mtab tbody tr:hover td{background:var(--sunk,#f6f6f7)}
+.mtab tbody tr:hover td{background:var(--row-hover)}   /* 짝수 줄 막(--row-alt)과 갈리게 파랑 기운 — table.t 와 같은 마우스 줄 */
 .mtab.mplan input{width:72px}
 .mtab.mplan td:not(.mth-m){text-align:right}
 /* 연도 줄 — 해 이름 + 목표 수율. 목표 수율 입력칸은 표의 입력칸과 같은 글꼴·크기·테두리다 */
@@ -565,7 +571,7 @@ table.t tr.brow td:first-child{padding-left:28px}
 .dtab input.fix{color:var(--info);font-weight:700}
 .dtab input:hover{background:var(--sunk,#f6f6f7)}
 .dtab input:focus{outline:2px solid var(--accent);outline-offset:-2px;background:var(--card);box-shadow:none;border:0}
-.dtab tbody tr:hover td{background:var(--sunk,#f6f6f7)}
+.dtab tbody tr:hover td{background:var(--row-hover)}
 .dtab tbody tr:hover input{background:transparent}
 /* 배치별 생산량 표 — .mtab 을 그대로 쓰되 글자 칸은 왼쪽 정렬 */
 .mtab.bprod th,.mtab.bprod td{white-space:nowrap}
@@ -684,23 +690,6 @@ html.dark .tankcard{background-image:none}
    채워진 끝에 잉크 선 하나 — 어디까지 왔는지 선으로 읽힌다. 트랙은 보조 면 + 위아래 1.5px 잉크 선(inset — 칸 크기가 안 변한다.
    좌우는 두지 않는다: 카드 폭을 꽉 채우는 띠라 카드 외곽선과 겹쳐 두 줄이 된다) */
 
-/* ── 지표 티커 — 탭 줄의 남는 여백 ────────────────────────────────────────────
-   양 끝을 흐리게(mask) 잘라 글자가 경계에서 뚝 끊기지 않게 한다. 마우스를 올리면 멈춘다. */
-.tk{position:relative;flex:1 1 0;min-width:0;overflow:hidden;height:24px;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
-.tk-track{display:inline-flex;align-items:center;gap:26px;white-space:nowrap;height:100%;
-  animation:tk-roll 46s linear infinite;will-change:transform}
-.tk:hover .tk-track{animation-play-state:paused}
-@keyframes tk-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-.tk-item{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;line-height:1}
-.tk-dot{width:7px;height:7px;border-radius:50%;flex:none}
-.tk-k{color:var(--pewter);font-weight:600}
-.tk-v{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-
-@media (prefers-reduced-motion:reduce){:root:not([data-motion="on"]) .tk-track{animation:none}
-}
-
 /* 그래프 등장 — 살짝 떠오르며 나타난다. 그래프를 심는 자리(Html)에 걸어 전 탭에 같은 결로 적용된다.
    문자열이 바뀔 때는 같은 요소를 재사용하므로 다시 돌지 않는다(조건을 바꿔 다시 그릴 때 깜빡이지 않게). */
 @keyframes viz-in{from{opacity:0;transform:translateY(6px)}}
@@ -756,14 +745,6 @@ html.dark div.flow-run::after{background:linear-gradient(100deg,transparent 28%,
 /* 끝머리(막대 끝의 밝은 표시)는 두지 않는다 — 어디까지 왔는지는 막대 길이가 이미 말하고,
    표시를 더하면 막대마다 흰 점이 하나씩 붙어 화면이 시끄러워진다. 지나가는 결만 남긴다. */
 
-
-/* 티커 머리표 — 한 바퀴의 시작점. 표시가 없으면 흘러가는 글이 어디서 다시 도는지 알 수 없다. */
-/* 한 바퀴의 시작 표시 — 이름표가 바깥에 고정으로 있으니 여기는 글자 없이 짧은 막대만 */
-.tk-head{display:inline-block;width:3px;height:13px;border-radius:2px;background:var(--accent);opacity:.55}
-
-/* 티커의 설비 태그 — 공정 묶음 색을 여기에만 입힌다(내용은 읽는 글이라 색을 빼야 눈이 안 분산된다) */
-.tk-tag{display:inline-flex;align-items:center;height:15px;padding:0 5px;border-radius:2px;
-  font-size:10px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
 
 /* ═════════ 아이콘(iso.jsx) — 평면 선 아이콘 ═════════ */
 /* Deep = 같은 아이콘을 뒤로 몇 겹 깔아 두께를 만든 것. 지금 디자인은 평면이라 맨 앞장만 그린다 */
@@ -839,6 +820,14 @@ aside .navb.navb-on>span.rounded-full{background-color:#fff;color:var(--accent-s
 .navb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .navb svg{color:currentColor;opacity:.85}
 .navb.navb-on svg{opacity:1}
+/* 메뉴 아래 하위 화면(생산관리 › 생산 실적·공정 현황·월 성적표) — 2단이라 고른 것만 옅은 파랑 면 + 파랑 글씨.
+   왼쪽 세로선은 메뉴 아이콘 가운데 밑으로 내려와 '이 메뉴에 딸린 것'으로 읽히고, 글자는 메뉴 이름과 같은 자리에서 시작한다 */
+.navsubs{margin-left:22px;padding:2px 0 2px 7px;border-left:1px solid var(--side-line);display:flex;flex-direction:column;gap:2px}
+.navsub{display:block;width:100%;text-align:left;border:0;border-radius:3px;padding:6px 11px;background:transparent;
+  font-size:13px;line-height:18px;font-weight:500;color:var(--side-mute);cursor:pointer;transition:background-color .16s,color .16s}
+.navsub:hover{background-color:var(--side-hover);color:var(--side-hover-ink)}
+.navsub.on,.navsub.on:hover{background-color:var(--card);color:var(--accent-ink);font-weight:600;box-shadow:inset 0 0 0 1px var(--side-line)}   /* 사이드바가 옅은 파랑이라 옅은 파랑 면 대신 카드 면 + 1px 테 */
+.navsub:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* ═════════ 헤더 — 카드 면 + 하단 1px 선, 제목은 굵은 본문 글꼴 ═════════ */
 header.bg-card{background-color:var(--card);border-bottom:1px solid var(--line);box-shadow:none}
@@ -1137,7 +1126,7 @@ select{width:auto;min-width:72px}
 .coajudge{margin-top:10px;font:700 15px/1 var(--sans)}
 .qcspec{margin-left:4px;font-size:9.5px;font-weight:400;color:var(--mute);text-transform:none;letter-spacing:0}   /* 항목 머리·칩 옆 상한 '≤15' */
 .shiptab tr.pick{cursor:pointer}
-.shiptab tr.pick:hover td{background:var(--sunk,#f6f6f7)}
+.shiptab tr.pick:hover td{background:var(--row-hover)}
 .shiptab .inp{height:28px}
 /* 출하 › 설정 — 묶음 셋(엑셀 · 만료 · 규격 상한)을 한 줄에. 칸 모양은 설정 › 공정 조건(.cfgsec·.cfgrow)과 같다.
    칸도 묶음도 카드도 내용만큼만 — 카드 폭만큼 늘이면 값보다 빈칸이 크다(현장 2026-11-03: "텍스트칸들이 너무 여백이 많다") */
@@ -1201,7 +1190,7 @@ select{width:auto;min-width:72px}
 .eqbar i.wait,.eqlg i.wait{background:var(--tangerine)}
 .eqbar i.stop,.eqlg i.stop{background:repeating-linear-gradient(135deg,var(--ev-hatch) 0 2px,var(--ev-base-fill) 2px 5px)}
 .eqlg i.idle{background:var(--card-2)}
-.wiptab tr.wiprow:hover td{background:var(--sunk,#f6f6f7)}
+.wiptab tr.wiprow:hover td{background:var(--row-hover)}
 .wipg{margin-top:4px}
 .wipg + .wipg{margin-top:18px}
 .wipg-h{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
@@ -1221,7 +1210,7 @@ select{width:auto;min-width:72px}
 .bsteptab td,.bsteptab th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bsteptab th.l,.bsteptab td.l{text-align:left}
 .bsteptab tbody tr{cursor:pointer}
-.bsteptab tbody tr:hover td{background:var(--sunk,#f6f6f7)}
+.bsteptab tbody tr:hover td{background:var(--row-hover)}
 .bsteptab td.mth-m{color:var(--ink);font-weight:600;font-size:12.5px}
 .bsteptab td.mth-m i.ln{font-style:normal;font-weight:700;color:var(--pewter);font-size:11px}
 .bsteptab td.des{color:var(--pewter)}

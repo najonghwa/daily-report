@@ -1573,33 +1573,6 @@ const statusNoteDefault = () => V.mk(`[${todayStr()}]\n• 오전 생산회의 �
 // 하위 탭 — 품질 데이터 탭과 같은 밑줄 방식. 지금 탭만 파란 글씨 + 아래 파란 줄.
 //   아래 경계선이 위 탭과의 사이를 갈라 줘서 붙어 보이지 않고, 색 블록이 없어 화면이 조용하다.
 // props: items = [[내부이름, 화면글자], ...], value = 지금 고른 것, onChange = 바꿀 때 부를 함수, right = 오른쪽에 붙일 것
-// 탭 줄의 남는 여백을 쓰는 지표 티커. 값은 **화면이 이미 계산해 둔 것**만 받는다 —
-//   티커가 자기 숫자를 따로 재면 카드와 다른 값을 보여 주는 순간 신뢰를 잃는다.
-//   같은 줄을 두 벌 이어 붙이고 −50%까지 밀어 끊김 없이 돈다. 마우스를 올리면 멈춘다(읽으라고).
-const TickerBar = memo(function TickerBar({ items }) {
-  if (!items || !items.length) return null
-  // 한 바퀴가 어디서 시작하는지 머리표로 알린다 — 표시가 없으면 흘러가는 글이 어디서 끊기고
-  //   다시 도는지 알 수 없어, 같은 항목을 두 번 읽었는지조차 헷갈린다.
-  //   이름표(고정)는 바깥에 따로 있으니 여기서는 글자 없이 짧은 막대만 둔다.
-  const row = k => [<span className="tk-head" key={k + 'h'} aria-hidden="true" />].concat(items.map((t, i) => (
-    <span className="tk-item" key={k + i}>
-      {t.dot && <i className="tk-dot" style={{ background: t.dot }} />}
-      {t.tag && <span className="tk-tag" style={{ color: t.vc, background: `color-mix(in srgb, ${t.dot} 18%, transparent)` }}>{t.tag}</span>}
-      <span className="tk-k">{t.k}</span><span className="tk-v">{t.v}</span>
-    </span>)))
-  return (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
-      {/* 탭과 티커 사이의 경계 — 세로선이 없으면 이름표가 탭 하나처럼 읽힌다(월 성적표 옆에
-          '공정 현황'이라는 탭이 하나 더 있는 것처럼 보였다). 선을 긋고 여백을 벌린다. */}
-      <span className="ml-2 mr-1 h-4 w-px shrink-0" style={{ background: 'var(--color-border)' }} />
-      {/* 고정 이름표 — 흐르는 글 앞에 '이건 지금 공정이 어떻게 돌고 있는지'라고 세워 둔다.
-          이름표까지 흘러가면 무엇을 보는 줄인지 알 수 없다. 탭과 구분되게 칠은 빼고 점 하나만. */}
-      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-bold text-muted-foreground">
-        <i className="inline-block size-[5px] rounded-full" style={{ background: 'var(--accent)' }} />
-        공정 현황</span>
-      <div className="tk" aria-hidden="true"><div className="tk-track">{row('a')}{row('b')}</div></div>
-    </div>)
-})
 // level 2 = 화면 안에서 보기만 바꾸는 줄(창고 현황/재고 추이 같은 것). 1단과 같은 레몬 스티커면 위아래가 형제로 읽힌다
 const SubTabs = ({ items, value, onChange, className, right, compact, level = 1 }) => (
   <div className={cn('subtabs flex flex-wrap items-center gap-1.5', level === 2 && 'subtabs-sub', className)}>
@@ -2621,7 +2594,7 @@ function EquipPanel({ H, year }) {
           <span>달력 {hrs(sel.cal)}</span><span>가동 {hrs(sel.run)}</span><span>대기 {hrs(sel.wait)}</span><span>정비 {hrs(sel.stop)}</span><span>빈 시간 {hrs(idleOf(sel))}</span>
           <span>끝난 공정 {sel.n}건{sel.act > 0 ? ` · 설정 ${hrs(sel.des)} ÷ 실제 ${hrs(sel.act)}` : ''}</span></>}
       </div>
-      <div className="overflow-x-auto"><table className="mtab eqtab" onMouseLeave={() => setHov(null)}>
+      <div className="overflow-x-auto"><table className="mtab eqtab heat" onMouseLeave={() => setHov(null)}>
         <thead><tr><th className="l">설비</th>
           {keys.map(k => <th key={k} className={cn(byKey[k] ? 'pick' : 'none', per === k && 'on')}
             onClick={byKey[k] ? () => setPick(per === k ? (pick.ln ? { k: 'year', ln: pick.ln } : null) : { k, ln: pick ? pick.ln : null }) : undefined}>{+k.slice(5)}월</th>)}
@@ -3266,46 +3239,6 @@ function DummyChip({ H, k }) {
   )
 }
 
-/* 움직임 스위치 — OS 가 '애니메이션 끄기'일 때만 나타난다.
- *
- * 앱은 기본적으로 OS 설정을 따른다(끄는 사람은 이유가 있어 끈 것이다). 그런데 이 화면은
- * 움직임이 정보이기도 하다 — 탱크가 도는지, 설비가 흐르는지가 색이 아니라 움직임으로 보인다.
- * 그래서 '이 화면에서만 켜기'를 둔다. OS 설정을 통째로 바꾸게 하는 것보다 낫다.
- * 켠 선택은 이 브라우저에 남는다. */
-/* 움직임이 멈춰 있다는 것을 **화면이 먼저 말한다.**
- * 이 화면에서 움직임은 장식이 아니라 정보다 — 탱크가 도는지, 설비 사이로 흐르는지가 색이 아니라
- *   움직임으로 보인다. 그런데 Windows 의 '애니메이션 효과'를 끄면 브라우저가 그 뜻을 그대로
- *   전달해 전부 멎고, 화면은 아무 말도 안 해서 **앱이 고장 난 것처럼 보인다.**
- * 그래서 OS 가 껐고 사람이 아직 고르지 않았을 때만 한 줄 띄우고, 한 번 고르면 다시 안 뜬다.
- *   (OS 설정 자체는 건드리지 않는다 — 멀미·주의력 때문에 끈 사람의 선택이다.) */
-function MotionNotice() {
-  const [reduced, setReduced] = useState(false)
-  const [gone, setGone] = useState(() => {
-    try { return localStorage.getItem('fp_motion') != null } catch { return true }
-  })
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const f = () => setReduced(mq.matches)
-    f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f)
-  }, [])
-  const pick = on => {
-    try { localStorage.setItem('fp_motion', on ? 'on' : 'off') } catch { /* 사생활 모드 */ }
-    document.documentElement.dataset.motion = on ? 'on' : ''
-    setGone(true)
-    window.dispatchEvent(new Event('fp-motion'))   // 머리줄 스위치도 같이 바뀌게
-  }
-  if (!reduced || gone) return null
-  return (
-    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--warn)] bg-[var(--warn-bg)] px-6 py-2 text-[12.5px]">
-      <span className="font-bold text-[var(--warn)]">⏸ 화면 움직임 멈춤</span>
-      <span className="ml-auto flex gap-2">
-        <Button size="sm" variant="default" onClick={() => pick(true)}>이 화면은 움직이게</Button>
-        <Button size="sm" variant="outline" onClick={() => pick(false)}>그대로 두기</Button>
-      </span>
-    </div>
-  )
-}
-
 /* 움직임을 멈춰야 하나 — **CSS 와 같은 답을 내야 한다.**
  *
  * CSS 는 `@media (prefers-reduced-motion:reduce)` 안에서 `:root:not([data-motion="on"])` 로
@@ -3332,15 +3265,16 @@ function useMotionOff() {
   return off
 }
 
+/* 움직임 스위치 — 머리줄의 작은 단추 하나. OS 가 '애니메이션 끄기'일 때만 나타난다.
+ *
+ * 앱은 기본적으로 OS 설정을 따른다(끄는 사람은 이유가 있어 끈 것이다). 그런데 이 화면은
+ * 움직임이 정보이기도 하다 — 탱크가 도는지, 설비가 흐르는지가 색이 아니라 움직임으로 보인다.
+ * 그래서 '이 화면에서만 켜기'를 둔다. OS 설정을 통째로 바꾸게 하는 것보다 낫다.
+ * 켠 선택은 이 브라우저에 남는다. 머리줄 아래에 따로 안내 줄을 띄우지 않는다 — 본문 높이는 그래프 몫이다(현장). */
 function MotionToggle() {
   const [forced, setForced] = useState(() => {
     try { return localStorage.getItem('fp_motion') === 'on' } catch { return false }
   })
-  // 안내줄에서 고른 것을 머리줄 스위치도 곧바로 따라간다 — 두 곳이 다른 상태를 보이면 안 된다
-  useEffect(() => {
-    const f = () => { try { setForced(localStorage.getItem('fp_motion') === 'on') } catch { /* 사생활 모드 */ } }
-    window.addEventListener('fp-motion', f); return () => window.removeEventListener('fp-motion', f)
-  }, [])
   // OS 가 움직임을 끄지 않았으면 이 스위치는 할 일이 없다 — 보여 주지 않는다
   const [reduced, setReduced] = useState(false)
   useEffect(() => {
@@ -3348,15 +3282,13 @@ function MotionToggle() {
     const f = () => setReduced(mq.matches)
     f(); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f)
   }, [])
-  // **처음 그릴 때는 저장하지 않는다.** 저장하는 순간 '사람이 골랐다'는 뜻이 되어,
-  //   위 안내줄이 뜨기도 전에 사라진다(고르지 않았는데 고른 것으로 친다).
+  // 처음 그릴 때는 저장해 둔 선택을 화면에 걸기만 한다 — 저장은 사람이 눌렀을 때만
   const first = useRef(true)
   useEffect(() => {
     document.documentElement.dataset.motion = forced ? 'on' : ''
     if (first.current) { first.current = false; return }
     try { localStorage.setItem('fp_motion', forced ? 'on' : 'off') } catch { /* 사생활 모드 */ }
-    // 글자열로 만든 그림(부지배치도)도 이 사건을 듣고 다시 그린다 — 안내줄만 알리면
-    //   머리줄 스위치로 켰을 때 버스가 그대로 서 있다.
+    // 글자열로 만든 그림은 이 사건을 듣고 다시 그린다(useMotionOff) — CSS 규칙이 닿지 않는 움직임
     window.dispatchEvent(new Event('fp-motion'))
   }, [forced])
   if (!reduced) return null
@@ -6427,30 +6359,8 @@ function axScore(v, a) {
     //   (넘으면 초록 · 3%p 안쪽 주황 · 그 아래 빨강 — 전에는 링 자체를 이 색으로 칠해 목표 밑이면 링이 누렇게 됐다. 현장 2026-12-03: "수율 누런색도 좀 더 좋은 색")
     const ygap = v => { const d = Math.round((v - D.yield_target) * 10) / 10
       return <> · <span style={{ color: d >= 0 ? 'var(--good)' : d >= -3 ? 'var(--warn)' : 'var(--bad)', fontWeight: 600 }}>{(d >= 0 ? '+' : '−') + Math.abs(d)}%p</span></> }
-    const active = V.statusCards(H, S).slice(0, 6)   // 지금 가동 중인 설비 최대 6개
     const mp = D.month_perf || []   // 월별 실적 목록
     const sel = mp.find(x => x.m === perfM) || mp[mp.length - 1] || { m: D.cur_month, label: D.cur_label, prod: D.prod_month, plan: D.prod_month_plan, ach, yld: D.yield_month }   // 고른 달의 실적. 없으면 마지막 달, 그것도 없으면 현재 값으로 임시 구성
-    // 티커에 실을 값 — 전부 이 화면이 이미 쓰고 있는 값이라 카드와 숫자가 어긋나지 않는다.
-    //   가동 설비는 앞의 두 대만 싣는다(줄이 길어지면 한 바퀴가 느려져 뒤쪽 항목을 못 본다).
-    const tickItems = (() => {
-      const g = V.C.good, w = V.C.warn, b = 'var(--accent)'
-      // **지금 공정이 어떻게 흐르고 있는지**만 싣는다. 재고·발주·대기는 각자 제 화면에 자리가 있고,
-      //   한 줄에 종류가 섞이면 눈이 어디를 봐야 할지 모른다.
-      // 공정 묶음별로 색을 달리한다 — 다 같은 색이면 어느 단계가 도는지 한눈에 안 갈린다.
-      //   순서대로 파랑(합성) → 금색(여과·용제제거) → 초록(정제·충진)이라 색만 봐도 흐름이 읽힌다.
-      const GRP = { R1_A: 0, R1_B: 0, R2_A: 0, R2_B: 0, FILTER: 1, DRYER: 1, PRE: 2, D1: 2, D2: 2, D3: 2, FILL: 2 }
-      // 파랑 → 금색 → 초록. 틸과 초록은 나란히 두면 거의 같은 색으로 보여 구분이 안 된다(그래서 합성은 틸이 아니라 파랑).
-      const GC = [V.C.info, V.C.warnLine, V.C.good]
-      const GC_T = ['var(--info)', 'var(--warn)', 'var(--good)']   // 태그 글씨 — 점은 그림 색, 글씨는 틴트 위에서 읽히는 시맨틱 토큰
-      const out = [{ k: '가동 설비', v: `${active.length}대`, dot: active.length ? g : w }]
-      // 진행률은 statusCards가 주는 '지난 시간/걸리는 시간'으로 낸다 — 탱크 카드가 쓰는 값과 같은 출처
-      active.forEach(c => { const pc = c.totDes > 0 ? Math.min(100, Math.round(100 * c.totRun / c.totDes)) : null
-        const gi = GRP[c.lane]
-        // 색은 **설비 태그**에만 — 배치·단계는 읽는 글이라 색을 입히면 오히려 눈이 분산된다
-        out.push({ tag: c.tank, k: c.lab, v: pc == null ? c.status : `${c.status} ${pc}%`,
-                   dot: gi == null ? b : GC[gi], vc: gi == null ? 'var(--info)' : GC_T[gi] }) })
-      return out
-    })()
     // 카드 머리의 ◀ 달 ▶ — ms = 고를 수 있는 달(오름차순), cur = 지금 달, set = 그 카드의 달을 바꾸는 함수
     const cardMonthNav = (ms, cur, set) => { const i = ms.indexOf(cur)
       return <span className="mnav"><button type="button" className="mnav-b" onClick={() => i > 0 && set(ms[i - 1])} disabled={i <= 0} aria-label="이전 달">◀</button>
@@ -6491,23 +6401,15 @@ function axScore(v, a) {
     const wpTime = w => { let hsh = 0; for (const c of (w.no || '')) hsh = (hsh * 31 + c.charCodeAt(0)) >>> 0; const st = 7 + hsh % 9, en = st + 2 + (hsh >>> 3) % 5; const f = x => String(x).padStart(2, '0') + ':00'; return f(st) + '~' + f(en) }   // 허가번호 글자를 하나씩 섞어 숫자로 → 시작 7~15시, 종료는 2~6시간 뒤
     return (
       <>
-      {/* 생산량·달성률·수율은 **충진 기록**이 있어야 센다 — 그 표가 아직 안 오면 여기 숫자는 예시다.
-          공정 현황은 구간 표와 탱크 실측으로 채워지므로 이 표를 달지 않는다.
-          표는 **하위 탭 줄 안에** 둔다 — 줄을 따로 쓰면 칩 하나 때문에 한 화면에 들어가던 것이
-          아래로 밀린다(이 화면은 간트까지 한 번에 보이는 것이 설계다). */}
-      <SubTabs className="mb-2.5 -mt-2" value={prodView} onChange={setProdView} compact
-        items={[['sum', '생산 실적'], ['flow', '공정 현황'], ['score', '월 성적표']]}
-        right={<div className="flex min-w-0 flex-1 items-center gap-2">
-          {prodView !== 'flow' && <DummyChip H={H} k="output" />}
-          <TickerBar items={tickItems} />
-        </div>} />
+      {/* 하위 화면(생산 실적·공정 현황·월 성적표)은 본문 탭 줄이 아니라 왼쪽 메뉴 '생산관리' 아래에서 고른다 —
+          본문 높이는 그래프 몫이다(현장: "공간 확보 최대로 해서 그래프 좀 더 크게"). '예시 데이터' 표는 머리줄 제목 옆 */}
       {prodView === 'sum' ? <div className={cn('grid grid-cols-12 gap-4', dumOut && 'dummy-zone')}>
         {/* 실적·그래프 묶음은 화면이 넘칠 때 이 블록만 줄인다 — 아래 생산 스케줄 간트는 원래 크기를 지킨다 */}
         <div className="col-span-12" style={kpiZ < 1 ? { marginBottom: -kpiH * (1 - kpiZ) } : undefined}>
         <div ref={kpiRef} style={kpiZ < 1 ? { transform: `scale(${kpiZ})`, transformOrigin: 'top left', width: `${100 / kpiZ}%` } : undefined}>
         <div className="grid grid-cols-12 gap-4">
         {/* ── 생산 실적 — 위=월 파이(생산량+수율), 아래=연 파이(생산량+수율), 실선 구분 ── */}
-        {/* 카드 제목('생산 실적')은 없다 — 하위 탭 이름과 같은 말이다(현장). 그 줄만큼 링을 키운다 */}
+        {/* 카드 제목('생산 실적')은 없다 — 왼쪽 메뉴의 하위 항목 이름과 같은 말이다(현장). 그 줄만큼 링을 키운다 */}
         <Card className="col-span-12 lg:col-span-4 flex flex-col">
           <CardBody className="flex flex-1 flex-col justify-center gap-2 py-2">
             {(() => { const RG = { size: 96, sw: 10, bigFs: 20 }, PROD = { ring: V.C.prod }, YLD = { ring: V.C.yield }   // RG = 도넛(링) 크기 / 링 색은 지표마다 하나 — 생산 = 남색(일별·월별·누적 실적과 같은 색) · 수율 = 노랑(월별 수율 선과 같은 색). 현장 2026-12-03 시안에서 고름
@@ -6646,7 +6548,7 @@ function axScore(v, a) {
 
       </div> : prodView === 'score' ? <div className={cn(dumOut && 'dummy-zone')}>{ScoreTab()}</div> : <div className="grid grid-cols-12 gap-4">
         {/* 가동 중 설비 — 왼쪽 흐름도 + 오른쪽 사이드바(공정 메모 + 작업허가) */}
-        {/* 카드 머리('가동 중 설비 — 공정 흐름 · N대 가동')는 뺐다 — 하위 탭 이름과 티커(가동 설비 N대)가 같은 말을 하고, 그 46px 만큼 탱크 카드가 커진다 */}
+        {/* 카드 머리('가동 중 설비 — 공정 흐름 · N대 가동')는 뺐다 — 왼쪽 메뉴의 하위 항목 이름과 메뉴 아래 '가동설비 N대'가 같은 말을 하고, 그 46px 만큼 탱크 카드가 커진다 */}
         <Card className="col-span-12">
           <CardBody>
             <div className="flex flex-col gap-4 xl:flex-row">
@@ -7064,6 +6966,7 @@ function axScore(v, a) {
     ['data', '데이터 분석', <Deep icon={Activity} className="size-4" />],
     ['settings', '설정', <Deep icon={SettingsIcon} className="size-4" />],
   ]
+  const PROD_VIEWS = [['sum', '생산 실적'], ['flow', '공정 현황'], ['score', '월 성적표']]   // 생산관리를 고르면 메뉴 아래에 펼쳐지는 하위 화면
   // 설정 탭이 쓰는 값 한 묶음 — 월별 계획·판매·공정 조건과 그 저장 동작.
   //   예전에는 헤더 팝업에 인라인으로 붙어 있었다. 탭으로 옮기면서 한 곳에 모아 둔다.
   const settingsProps = {
@@ -7106,13 +7009,20 @@ function axScore(v, a) {
         <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-5">
           {/* 사이드바 메뉴(k = 탭 내부 이름, label = 글자, icon = 아이콘). 지금 탭만 파랑 면 */}
           {navItems.map(([k, label, icon]) => (
-            <button key={k} onClick={() => setTab(k)}
+            <Frag key={k}>
+            <button onClick={() => setTab(k)}
               className={cn('navb flex w-full items-center gap-3 rounded-lg px-4 py-2.5 text-[13px] font-medium',
                 tab === k ? 'navb-on' : 'text-slate-400')}>
               {icon}<span>{label}</span>
               {/* 원재료 메뉴에만, 재고 경보가 있을 때 개수 배지를 붙인다 */}
               {k === 'wh' && alarms.length > 0 && <span className="ml-auto rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-400">{alarms.length}</span>}
             </button>
+            {/* 생산관리의 하위 화면 셋은 본문 탭 줄이 아니라 이 메뉴 아래에 펼친다 — 본문 높이를 그래프에 준다(현장) */}
+            {k === 'prod' && tab === 'prod' && <div className="navsubs">
+              {PROD_VIEWS.map(([v, t]) => <button key={v} type="button" onClick={() => setProdView(v)}
+                className={cn('navsub', prodView === v && 'on')} aria-current={prodView === v ? 'page' : undefined}>{t}</button>)}
+            </div>}
+            </Frag>
           ))}
         </nav>
         <div className="space-y-2 border-t border-slate-800 bg-slate-950/40 px-4 py-4 text-[11px] text-slate-400">
@@ -7131,7 +7041,8 @@ function axScore(v, a) {
         <header className="flex h-16 flex-shrink-0 items-center justify-between gap-4 border-b border-border bg-card px-6 shadow-sm">
           <div className="flex min-w-0 items-center gap-5">
             <h2 className="font-display min-w-0 truncate whitespace-nowrap text-[21px] text-slate-900" title={PAGE_TITLE[tab]}>{PAGE_TITLE[tab]}</h2>
-            <DummyChip H={H} k={tab === 'wh' && whSub !== 'stock' ? null : TAB_SRC[tab]} />
+            {/* 생산관리는 하위 화면마다 원천이 다르다 — 생산 실적·월 성적표만 충진 기록(output)을 본다 */}
+            <DummyChip H={H} k={tab === 'prod' ? (prodView !== 'flow' ? 'output' : null) : tab === 'wh' && whSub !== 'stock' ? null : TAB_SRC[tab]} />
           </div>
           <div className="flex flex-nowrap items-center justify-end gap-2 text-[12px]">
             {/* 실데이터를 볼 때만 — 연습(더미)에는 수집 서비스가 없다 */}
@@ -7180,10 +7091,6 @@ function axScore(v, a) {
             <Button size="sm" variant="default" className="whitespace-nowrap" onClick={() => setTab('settings')}><SettingsIcon className="size-4" />설정</Button>
           </div>
         </header>
-        {/* 움직임이 멈춰 있으면 **왜 멈췄는지 화면이 먼저 말한다.** 머리줄 스위치만 두면 단추가
-            열 개 넘게 늘어선 줄에 섞여 아무도 못 찾는다 — 실제로 "애니메이션이 안 움직인다"는
-            말이 여러 번 나왔다. 한 번 고르면 다시 안 뜬다. */}
-        <MotionNotice />
         {/* 오른쪽 여백은 40px — 화면 오른쪽 끝 '교대조' 탭(28px)이 카드 오른쪽 테두리·그림자를 가렸다(검수). 클래스(px-6)는 그대로 둔다 —
             화면 검사 스크립트가 '.px-6.overflow-y-auto' 로 본문을 찾는다 */}
         <main style={{ paddingRight: 40 }} className={cn('flex-1 overflow-y-auto px-6 py-3',

@@ -5,6 +5,8 @@ import path from 'path'
 
 // 개발 중 /api 요청은 파이썬 API 서버(app_server.py, :8002)로 프록시
 export default defineConfig({
+  // 화면 파일(js·css·글꼴)을 상대 주소로 — 공유 주소처럼 앞에 경로가 붙어(…/apps/8088/) 열려도 제 파일을 찾는다
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
   server: {
